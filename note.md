@@ -1,4 +1,4 @@
-## KIỂM TRA FILE
+## PHẦN 1: KIỂM TRA FILE
 
 - Trong thực tế ta không được cung cấp Makefile để có thể biết file mã nguồn có các cờ bảo vệ nào. Nhưng nếu có Makefile ta cũng không được tin tuyệt đối vào nó và dễ bị đánh lừa
 
@@ -103,3 +103,13 @@
     - Lệnh:
       - `cat /proc/sys/kernel/randomize_va_space` :
       - `readelf -h guessing-game-2-vuln | grep Type` :
+
+| Cơ chế | Trạng thái | Ý nghĩa chính |
+| --- | --- | --- |
+| Kiến trúc | `ELF 32-bit i386` | Con trỏ 4 byte, truyền tham số qua Stack |
+| PIE / ASLR | `No PIE` + `ASLR = 2` | Binary chính cố định; Stack, Heap, `libc` ngẫu nhiên |
+| NX | Bật (`RW`) | Không thực thi được mã trực tiếp trên Stack |
+| RELRO | Full RELRO | Bảng GOT chỉ đọc, không ghi đè được |
+| Stack Canary | Bật (`__stack_chk_fail`) | Phát hiện tràn bộ đệm tuyến tính trước khi thoát hàm |
+
+# PHẦN 2: PHÂN TÍCH MÃ NGUỒN
