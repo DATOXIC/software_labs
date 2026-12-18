@@ -1,4 +1,6 @@
-## PHẦN 1: KIỂM TRA FILE
+# CHAIN-OF-THOUGHT
+
+## KIỂM TRA FILE
 
 - Trong thực tế ta không được cung cấp Makefile để có thể biết file mã nguồn có các cờ bảo vệ nào. Nhưng nếu có Makefile ta cũng không được tin tuyệt đối vào nó và dễ bị đánh lừa
 
@@ -104,12 +106,142 @@
       - `cat /proc/sys/kernel/randomize_va_space` :
       - `readelf -h guessing-game-2-vuln | grep Type` :
 
-| Cơ chế | Trạng thái | Ý nghĩa chính |
-| --- | --- | --- |
-| Kiến trúc | `ELF 32-bit i386` | Con trỏ 4 byte, truyền tham số qua Stack |
-| PIE / ASLR | `No PIE` + `ASLR = 2` | Binary chính cố định; Stack, Heap, `libc` ngẫu nhiên |
-| NX | Bật (`RW`) | Không thực thi được mã trực tiếp trên Stack |
-| RELRO | Full RELRO | Bảng GOT chỉ đọc, không ghi đè được |
-| Stack Canary | Bật (`__stack_chk_fail`) | Phát hiện tràn bộ đệm tuyến tính trước khi thoát hàm |
+  | Cơ chế | Trạng thái | Ý nghĩa chính |
+  | --- | --- | --- |
+  | Kiến trúc | `ELF 32-bit i386` | Con trỏ 4 byte, truyền tham số qua Stack |
+  | PIE / ASLR | `No PIE` + `ASLR = 2` | Binary chính cố định; Stack, Heap, `libc` ngẫu nhiên |
+  | NX | Bật (`RW`) | Không thực thi được mã trực tiếp trên Stack |
+  | RELRO | Full RELRO | Bảng GOT chỉ đọc, không ghi đè được |
+  | Stack Canary | Bật (`__stack_chk_fail`) | Phát hiện tràn bộ đệm tuyến tính trước khi thoát hàm |
 
-# PHẦN 2: PHÂN TÍCH MÃ NGUỒN
+# ĐỌC VÀ PHÂN TÍCH MÃ NGUỒN
+
+## ĐỌC VÀ HIỂU FILE
+
+- Đoạn code trung tâm:
+
+```python
+#define BUFSIZE 512
+
+int do_stuff() {
+	long ans = (get_random() % 4096) + 1;
+	int res = 0;
+	
+	printf("What number would you like to guess?\n");
+	char guess[BUFSIZE];
+	fgets(guess, BUFSIZE, stdin);
+	
+	long g = atol(guess);
+	if (!g) {
+		printf("That's not a valid number!\n");
+	} else {
+		if (g == ans) {
+			printf("Congrats! You win! Your prize is this print statement!\n\n");
+			res = 1;
+		} else {
+			printf("Nope!\n\n");
+		}
+	}
+	return res;
+}
+
+void win() {
+	char winner[BUFSIZE];
+	printf("New winner!\nName? ");
+	gets(winner);
+	printf("Congrats: ");
+	printf(winner);
+	printf("\n\n");
+}
+```
+
+⇒ Ý đồ đoạn code:
+
+1. Sinh ra một số ngẫu nhiên từ 1 - 4096 qua `(get_random() % 4096) + 1`
+2. Đọc chuỗi ký tự người dùng nhập qua `fgets()`
+3. Chuyển vừa nhập từ ASCII sang kiểu Long (32-bit)
+4. So sánh với số ngẫu nhiên → Nếu đúng trả về res = 1
+
+# TÌM LỖ HỖNG LOGIC
+
+## 1. Hàm get_random()
+
+```python
+long get_random() 
+{
+	return rand;
+}
+```
+
+```python
+long ans = (get_random() % 4096) + 1
+```
+
+- **Nghi ngờ**: Trong hàm này đáng lẽ lập trình viên phải viết `return rand()` nhưng trong mã nguồn lại là `return rand` ⇒ Tức là thứ trả về là Address của hàm chứ không phải là kết quả số random ngay.
+
+- **Suy luận**:
+
+  - Ta biết chương trình có thực hiện Dynamic Linked Library nên thông thường OS sẽ tạo ra một bảng GOT (Global Offset Table) để lưu lại các địa chỉ chứa lệnh thực thi của các thư viện.
+
+  - Ta biết chương trình này có kiến trúc No PIE và ASLR , tức là bản thân file thực thi (`*.text`**,** `.plt`**,** `.rodata`**, vị trí bảng** `.got`\*) đứng yên *còn **Stack, Heap và thư viện*** `libc.so.6` ***/*** `ld-linux.so.2` ***bị xáo trộn địa chỉ*** *ở mỗi lần chạy.*
+
+  - Random ở đây không phải là random số mà là cái hàm get_random luôn trả về địa chỉ, mà cơ chế ASLR làm cho địa chỉ đại diện cho hàm rand() bị thay đổi nên giá trị trong ô GOT cũng thay đổi luôn nên thành ra hàm get_random luôn ra cho số khác mỗi lần chạy.
+
+  - Kích thước 1 trang nhớ (memory page) trên x86 Linux là 212=4096 byte (`0x1000`).
+
+    212=40962^{12} = 4096
+
+  - ASLR luôn xáo trộn địa chỉ nền theo bội số của 4096, nên **12 bit cuối không bao giờ đổi**.
+
+    40964096
+
+  - Tác giả cố tình chọn đúng con số `% 4096` khớp khít với kích thước trang nhớ để phép toán `(get_random() % 4096) + 1` **triệt tiêu hoàn toàn phần ngẫu nhiên của ASLR** và luôn cho ra một hằng số cố định qua mọi lần chạy.
+
+  ⇒ **Kết luận: Vị trí của ô GOT dành cho** `rand` **là cố định**, nhưng **giá trị nằm bên trong ô GOT đó (địa chỉ thực của** `rand()` **trong** `libc.so.6`**) lại thay đổi theo từng lần chạy** do ASLR.
+
+## 2. Hàm win()
+
+```python
+void win() {
+	char winner[BUFSIZE];
+	printf("New winner!\nName? ");
+	gets(winner);
+	printf("Congrats: ");
+	printf(winner);
+	printf("\n\n");
+}
+```
+
+- **Nghi ngờ:**
+
+  - Trong hàm này mảng `winner`chỉ được cấp 512 bytes nhưng hàm `gets()` lại không giới hạn độ dài từ `stdin()`
+  - Hàm printf() hiện tại truyền thẳng biến winner làm tham số đầu tiên thay vì viết `printf("%s", winner)`
+
+- Suy luận:
+
+  - Ta có thể lợi dụng `gets()` để thực hiện Buffer-Overflow để chạm tới Return Address nhưng ta đã biết kiến trúc của chương trình này có **Stack Canary**, **NX** chặn đứng.
+  - Ta cũng có thể lợi dụng `printf()` để thực hiện Format-string Vuln để đọc và làm lỗ đại chỉ nhạy cảm nhưng ASLR luôn thực hiện xáo trộn địa chỉ.
+  - Nhưng ta thấy rằng trong hàm `main()` có một vòng lặp vô hạn `while(1)`.
+
+  ```python
+  while (1) 
+  {
+  		res = do_stuff();
+  		if (res) 
+  		{
+  			win();
+  		}
+  		
+  	}
+  
+  ```
+
+⇒ Kết luận: Ta có thể kết hợp cả 3 `while(1)` **+** `printf(winner)` **+** `gets(winner)` để có thể bypass được kiến trúc phòng thủ của chương trình.
+
+# KỊCH BẢN TẤN CÔNG
+
+- **Giai đoạn 1 (**`get_random()` **+** `% 4096`**) — Mở cửa vào** `win()`**:**
+  - Trong `main()`, nếu không vượt qua được phép so sánh `g == ans` ở `do_stuff()` thì hàm `win()` **không bao giờ được gọi**.
+  - Vì vậy Giai đoạn 1 là điều kiện cần để chạm tới `win()`.
+- **Giai đoạn 2 (**`while(1)` **+** `printf(winner)` **+** `gets(winner)`**) — Vô hiệu hóa các lớp bảo vệ trong** `win()`**:**
+  - Chỉ khi đã vào được `win()`, hai lỗi `printf(winner)` và `gets(winner)` mới xuất hiện để tác động lên Stack Frame và các lớp bảo vệ (Canary, ASLR, NX).
