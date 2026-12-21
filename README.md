@@ -10,9 +10,32 @@ Link: [CyLab Security Academy - Challenge Library](https://learn.cylabacademy.or
 2. Là một bài lab đủ cả 3 lỗi phối hợp (Format String + Buffer Overflow + Return-to-libc)
 3. Được bật các cờ bảo vệ chặt chẽ sát với thực tế, tăng độ khó
 
-# CẤU TRÚC:
+# CẤU TRÚC
 
 1. `guessing-game-2-vuln.c` - Mã nguồn
-2. `guessing-game-2-Makefile.share` - Cấu hình biên dịch
-3. `guessing-game-2-vuln`  - File nhị phân dùng để đọc mã máy → Mọi người cùng chung một chuẩn để dễ theo dõi
-4. `guessing-game-2-libc.so.6`|`guessing-game-2-ld-linux.so.2`- Thư viện chuẩn C
+2. `guessing-game-2-Makefile.share` - Cấu hình biên dịch gốc của đề bài
+3. `guessing-game-2-vuln` - File nhị phân 32-bit dùng để phân tích
+4. `guessing-game-2-libc.so.6` | `guessing-game-2-ld-linux.so.2` - Bộ thư viện chuẩn C đi kèm đề bài
+5. `libc.so.6` - Symlink trỏ tới `guessing-game-2-libc.so.6`
+6. `exploit.py` - Script khai thác hoàn chỉnh
+7. `Makefile` - Tự động thiết lập môi trường ảo (`.venv`) và chạy script
+8. `report.md` - Báo cáo phân tích chi tiết
+
+# CÁCH CHẠY
+
+> Yêu cầu: **Linux hoặc WSL** có cài sẵn `python3`, `python3-venv` và `make`.
+
+1. **Cài đặt môi trường** (cấp quyền chạy, tạo symlink `libc.so.6`, tạo `.venv` và cài `pwntools`):
+   ```bash
+   make setup
+   ```
+
+2. **Chạy khai thác:**
+   ```bash
+   make run
+   ```
+
+3. **Dọn môi trường ảo** (khi không cần nữa):
+   ```bash
+   make clean
+   ```
