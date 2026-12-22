@@ -9,7 +9,7 @@
 
 **Nguồn:** picoCTF / CyLab Security Academy (CMU) — [learn.cylabacademy.org](https://learn.cylabacademy.org/library?page=1&search=Guessing+Game+2)
 
-**Kết quả cuối cùng:** Chiếm được shell với quyền `uid=0(root)` thông qua **Ret-2-libc**.
+**Kết quả cuối cùng:** Mở được shell `/bin/sh` với đúng quyền của tiến trình bị khai thác (`uid=1000(tophuongdat)` trên môi trường lab local) thông qua **Ret-2-libc**.
 
 **Vì sao bài lab này đáng đọc?** Khác với các bài buffer overflow cơ bản (thường tắt hết cơ chế bảo vệ), chương trình này **bật gần như đầy đủ lớp phòng thủ hiện đại** (`NX`, `Stack Canary`, `Full RELRO`, `ASLR` — chỉ tắt `PIE`). Vì vậy, không có chiêu nào giải quyết được chỉ bằng một bước: bài báo cáo sẽ đi từng bước từ phân tích, do thám cho tới khi **phối hợp 3 lỗi khác loại** thành một chuỗi khai thác hoàn chỉnh — rất sát với tư duy làm việc thực tế.
 
@@ -21,7 +21,7 @@ Chương trình là một trò chơi đoán số: đoán đúng thì được nh
 2. Khi thắng, chương trình in tên người chơi ra màn hình bằng 1 câu lệnh thiếu an toàn (`printf(winner)` thay vì `printf("%s", winner)`). Lỗi này cho phép ta **đọc trộm** những thứ máy tính đang giấu trong bộ nhớ — gồm 1 "con dấu bảo mật" (stack canary) và địa chỉ thật của thư viện hệ thống (libc) đang nằm ở đâu trong RAM (bình thường, địa chỉ này được xáo trộn ngẫu nhiên mỗi lần chạy để chống tấn công — kỹ thuật gọi là ASLR).
 3. Phần nhập tên cũng không giới hạn độ dài (`gets()`), cho phép ta nhập **tràn ra ngoài vùng nhớ dành cho tên**, ghi đè lên phần điều khiển chương trình chạy tiếp theo ở đâu.
 
-**⇒ Kết hợp cả 3**: thắng trò chơi → đọc trộm "con dấu bảo mật" + vị trí thư viện hệ thống → rồi nhập 1 chuỗi dài đặc biệt để **ép chương trình chạy lệnh mở shell** (`/bin/sh`) thay vì chạy tiếp bình thường. Kết quả: có được quyền điều khiển máy ở mức cao nhất (`root`).
+**⇒ Kết hợp cả 3**: thắng trò chơi → đọc trộm "con dấu bảo mật" + vị trí thư viện hệ thống → rồi nhập 1 chuỗi dài đặc biệt để **ép chương trình chạy lệnh mở shell** (`/bin/sh`) thay vì chạy tiếp bình thường. Kết quả: thực thi được shell dưới đúng quyền của tiến trình đang chạy (`uid=1000(tophuongdat)` khi chạy local; nếu binary được chạy dưới quyền `root` trên server thì shell cũng sẽ có quyền `root`).
 
 Phần còn lại của báo cáo giải thích **từng bước vì sao làm được** như vậy, có bằng chứng (lệnh + output thật) đi kèm.
 
@@ -203,7 +203,7 @@ int main(int argc, char **argv) {
 
 ## Đặt vấn đề
 
-Nếu `rand` là một *hàm sinh số ngẫu nhiên thật*, việc đoán trúng `ans` là bất khả thi do. Nhưng cú pháp `return rand;` rất đáng ngờ — cần xác minh nó **có thực sự ngẫu nhiên hay không, có hậu quả gì không** .
+Nếu `rand` là một *hàm sinh số ngẫu nhiên thật*, việc đoán trúng `ans` một cách ổn định là bất khả thi do xác suất rất thấp (chỉ `1/4096` ở mỗi lần đoán, không đủ để lặp lại nhiều lượt trong cùng một tiến trình). Nhưng cú pháp `return rand;` rất đáng ngờ — cần xác minh nó **có thực sự ngẫu nhiên hay không và gây ra hậu quả gì**.
 
 ## Phân tích
 
@@ -309,9 +309,7 @@ Kết hợp `while(1)` + `printf(winner)` + `gets(winner)` cho phép:
 1. Dùng `printf(winner)` (lần 1) để **leak thông tin cần thiết** (canary, địa chỉ libc) mà không làm crash chương trình.
 2. Dùng `gets(winner)` (lần 2) để **tràn bộ đệm có kiểm soát**, ghi đè return address bằng địa chỉ đã tính được ở bước 1.
 
-![Sơ đồ 3 lần gọi win() trong cùng 1 tiến trình](./report.assets/image-9.png)
-
-*Nói dễ hiểu: vì cả 3 lượt đều nằm trong cùng một lần chạy chương trình (nhờ vòng lặp `while(1)`), nên giá trị Canary và `libc_base` đọc được ở lượt đầu vẫn dùng lại ngon lành ở lượt cuối.*
+![Sơ đồ 3 lần gọi win() trong cùng 1 tiến trình](./report.assets/image-9.png)*Nói dễ hiểu: vì cả 3 lượt đều nằm trong cùng một lần chạy chương trình (nhờ vòng lặp* `while(1)`*), nên giá trị Canary và* `libc_base` *đọc được ở lượt đầu vẫn dùng lại ngon lành ở lượt cuối.*
 
 ---
 
@@ -511,9 +509,7 @@ func_exit   = libc_base + OFFSET_EXIT
 binsh       = libc_base + OFFSET_BINSH
 ```
 
-![Sơ đồ cộng offset từ cùng một libc_base](./report.assets/image-10.png)
-
-*Nói dễ hiểu: giống như biết địa chỉ đầu con đường (`libc_base`), chỉ cần cộng thêm khoảng cách cố định từ đầu đường là tìm đúng nhà của `system`, `exit` và `"/bin/sh"`.*
+![Sơ đồ cộng offset từ cùng một libc_base](./report.assets/image-10.png)*Nói dễ hiểu: giống như biết địa chỉ đầu con đường (*`libc_base`*), chỉ cần cộng thêm khoảng cách cố định từ đầu đường là tìm đúng nhà của* `system`*,* `exit` *và* `"/bin/sh"`*.*
 
 ---
 
