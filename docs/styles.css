@@ -294,12 +294,13 @@ a:hover { text-decoration: underline; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
+  min-width: 24px;
   height: 20px;
+  padding: 0 4px;
   border-radius: 5px;
   background: var(--surface-2);
   color: var(--text-soft);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   font-family: "JetBrains Mono", monospace;
 }
@@ -399,7 +400,7 @@ a:hover { text-decoration: underline; }
 
 .meta-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 20px;
 }
@@ -408,7 +409,10 @@ a:hover { text-decoration: underline; }
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px 13px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .meta-label {
@@ -513,10 +517,14 @@ button.term:hover {
   gap: 10px;
 }
 
-/* Phase Cards */
+/* Phase Cards with subtle type-based color coding */
 .phase {
+  --phase-accent: var(--accent);
+  --phase-soft: var(--accent-soft);
+  --phase-border: var(--accent-border);
   background: var(--surface);
   border: 1px solid var(--border);
+  border-left: 4px solid var(--phase-accent);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   margin-bottom: 22px;
@@ -524,10 +532,44 @@ button.term:hover {
   transition: border-color 0.2s ease;
 }
 
-.phase:hover { border-color: var(--border-strong); }
+.phase[data-kind="recon"] {
+  --phase-accent: var(--accent);
+  --phase-soft: var(--accent-soft);
+  --phase-border: var(--accent-border);
+}
+
+.phase[data-kind="logic"] {
+  --phase-accent: var(--warn);
+  --phase-soft: var(--warn-soft);
+  --phase-border: var(--warn-border);
+}
+
+.phase[data-kind="fmt"] {
+  --phase-accent: var(--purple);
+  --phase-soft: var(--purple-soft);
+  --phase-border: var(--purple-border);
+}
+
+.phase[data-kind="mem"] {
+  --phase-accent: var(--danger);
+  --phase-soft: var(--danger-soft);
+  --phase-border: var(--danger-border);
+}
+
+.phase[data-kind="exploit"] {
+  --phase-accent: var(--ok);
+  --phase-soft: var(--ok-soft);
+  --phase-border: var(--ok-border);
+}
+
+.phase:hover {
+  border-top-color: var(--border-strong);
+  border-right-color: var(--border-strong);
+  border-bottom-color: var(--border-strong);
+}
 
 .phase-head {
-  padding: 22px 26px 16px;
+  padding: 20px 26px 16px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: flex-start;
@@ -545,15 +587,11 @@ button.term:hover {
   letter-spacing: 0.06em;
   padding: 3px 9px;
   border-radius: 6px;
-  background: var(--surface-2);
-  color: var(--text-muted);
+  background: var(--phase-soft);
+  color: var(--phase-accent);
+  border: 1px solid var(--phase-border);
   margin-bottom: 8px;
 }
-
-.phase-kicker.recon { background: var(--accent-soft); color: var(--accent); }
-.phase-kicker.bug { background: var(--danger-soft); color: var(--danger); }
-.phase-kicker.exploit { background: var(--purple-soft); color: var(--purple); }
-.phase-kicker.win { background: var(--ok-soft); color: var(--ok); }
 
 .phase-head h2 {
   margin: 0;
@@ -589,8 +627,8 @@ button.term:hover {
 }
 
 .mini-box.question {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
+  background: var(--phase-soft);
+  border-color: var(--phase-border);
 }
 
 .mini-box-title {
@@ -603,7 +641,7 @@ button.term:hover {
 }
 
 .mini-box.conclusion .mini-box-title { color: var(--ok); }
-.mini-box.question .mini-box-title { color: var(--accent); }
+.mini-box.question .mini-box-title { color: var(--phase-accent); }
 
 .mini-box p { margin: 0; }
 .mini-box p + p { margin-top: 6px; }
@@ -980,33 +1018,57 @@ figcaption {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 12px;
   flex-wrap: wrap;
-  margin: 8px 0 4px;
+  margin: 10px 0 4px;
+}
+
+.addr-math-arrow {
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--text-soft);
+  line-height: 1;
+}
+
+.addr-math-note {
+  font-size: 14.5px;
+  line-height: 1.65;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.addr-math-note strong.ans-highlight {
+  color: var(--ok);
+  font-size: 16.5px;
 }
 
 .nibble-group {
   display: flex;
-  border-radius: 9px;
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--border-strong);
   font-family: "JetBrains Mono", monospace;
 }
 
 .nibble-part {
-  padding: 9px 12px;
+  padding: 12px 16px;
   text-align: center;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 18px;
+  line-height: 1.3;
 }
 
 .nibble-part small {
   display: block;
   font-family: "Be Vietnam Pro", sans-serif;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  margin-top: 2px;
-  opacity: 0.85;
+  margin-top: 4px;
+  opacity: 0.92;
+  line-height: 1.3;
 }
 
 .nibble-part.rand { background: var(--danger-soft); color: var(--danger); }
@@ -1152,31 +1214,63 @@ figcaption {
 .sim-result.blocked { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
 .sim-result.open { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
 
-/* Concept chips grid */
-.concept-chips {
+/* Grouped Glossary List */
+.glossary-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.glossary-group {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 13px 14px;
+  background: var(--surface-2);
+}
+
+.glossary-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-soft);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.concept-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
 }
 
 .concept-chip {
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   color: var(--text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.8px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.14s ease;
+  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03);
 }
 
 .concept-chip:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+.icon-svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: inline-block;
 }
 
 /* Right-hand Glossary Drawer */
@@ -1365,12 +1459,19 @@ figcaption {
 }
 
 @media (max-width: 720px) {
-  .summary-grid, .figure-grid, .compare-grid { grid-template-columns: 1fr; }
+  .meta-grid, .summary-grid, .figure-grid, .compare-grid, .glossary-groups { grid-template-columns: 1fr; }
   .chain-flow { grid-template-columns: 1fr; }
   .chain-arrow { transform: rotate(90deg); height: 22px; }
   .stack-row { grid-template-columns: 1fr; gap: 2px; }
   .stack-note { text-align: left; }
   .protections-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .addr-math { flex-direction: column; align-items: stretch; gap: 10px; }
+  .addr-math-arrow { transform: rotate(90deg); align-self: center; }
+  .nibble-group { width: 100%; }
+  .nibble-part { flex: 1; font-size: 19px; padding: 13px 10px; }
+  .nibble-part small { font-size: 12.5px; }
+  .addr-math-note { font-size: 14.5px; text-align: center; }
+  .addr-math-note strong.ans-highlight { font-size: 17px; }
   .topbar { padding: 0 12px; }
   .btn-text-hide-sm { display: none; }
   .hero { padding: 22px 20px; }

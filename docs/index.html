@@ -24,12 +24,12 @@
     </div>
     <div class="topbar-actions">
       <button class="btn" id="toggle-all-btn" data-state="closed" title="Mở hoặc thu gọn toàn bộ phân tích chi tiết">
-        <span>⊞</span><span class="btn-text-hide-sm">Mở tất cả chi tiết</span>
+        <span class="btn-text-hide-sm">Mở tất cả chi tiết</span>
       </button>
       <button class="btn" id="open-glossary-btn" title="Mở từ điển thuật ngữ">
-        <span>📖</span><span class="btn-text-hide-sm">Từ điển</span>
+        <span class="btn-text-hide-sm">Từ điển</span>
       </button>
-      <button class="btn btn-icon" id="theme-toggle" aria-label="Đổi giao diện sáng/tối" title="Chuyển sang chế độ tối">🌙</button>
+      <button class="btn btn-icon" id="theme-toggle" aria-label="Đổi giao diện sáng/tối" title="Chuyển sang chế độ tối"></button>
     </div>
   </header>
 
@@ -38,8 +38,8 @@
     <aside class="sidebar" id="sidebar" aria-label="Mục lục báo cáo">
       <div class="sidebar-label">Tổng quan</div>
       <ul class="toc-list">
-        <li><a class="toc-link active" href="#tong-quan"><span class="toc-num">★</span>Tóm tắt &amp; Động lực</a></li>
-        <li><a class="toc-link" href="#khai-niem"><span class="toc-num">?</span>Từ điển nhanh</a></li>
+        <li><a class="toc-link active" href="#tong-quan"><span class="toc-num">TQ</span>Tóm tắt &amp; Động lực</a></li>
+        <li><a class="toc-link" href="#khai-niem"><span class="toc-num">TĐ</span>Từ điển nhanh</a></li>
       </ul>
 
       <div class="sidebar-label">Các pha phân tích</div>
@@ -58,18 +58,18 @@
 
       <div class="sidebar-label">Kết luận</div>
       <ul class="toc-list">
-        <li><a class="toc-link" href="#tong-ket"><span class="toc-num">✓</span>Tổng kết &amp; Cách vá</a></li>
+        <li><a class="toc-link" href="#tong-ket"><span class="toc-num">TK</span>Tổng kết &amp; Cách vá</a></li>
       </ul>
 
       <div class="sidebar-footer">
         <a class="sidebar-file-link" href="https://github.com/DATOXIC/software_labs/blob/main/report.md" target="_blank" rel="noopener">
-          <span>📄 Xem report.md gốc</span><span>↗</span>
+          <span>Xem report.md gốc</span><span>↗</span>
         </a>
         <a class="sidebar-file-link" href="https://github.com/DATOXIC/software_labs/blob/main/exploit.py" target="_blank" rel="noopener">
-          <span>🐍 Xem exploit.py</span><span>↗</span>
+          <span>Xem exploit.py</span><span>↗</span>
         </a>
         <a class="sidebar-file-link" href="https://github.com/DATOXIC/software_labs/blob/main/guessing-game-2-vuln.c" target="_blank" rel="noopener">
-          <span>💻 Xem mã nguồn .c</span><span>↗</span>
+          <span>Xem mã nguồn .c</span><span>↗</span>
         </a>
       </div>
     </aside>
@@ -95,17 +95,14 @@
             <div class="meta-item">
               <div class="meta-label">Mục tiêu</div>
               <div class="meta-value mono">guessing-game-2-vuln</div>
-              <div style="font-size:12px;color:var(--text-soft)">ELF 32-bit · i386 · Little-Endian</div>
             </div>
             <div class="meta-item">
               <div class="meta-label">Kết quả kiểm chứng</div>
               <div class="meta-value" style="color:var(--ok)">Mở shell /bin/sh thành công</div>
-              <div style="font-size:12px;color:var(--text-soft)">uid=1000(tophuongdat) trên lab local</div>
             </div>
             <div class="meta-item">
               <div class="meta-label">Nguồn đề bài</div>
-              <div class="meta-value"><a href="https://learn.cylabacademy.org/library?page=1&amp;search=Guessing+Game+2" target="_blank" rel="noopener">CyLab Security Academy ↗</a></div>
-              <div style="font-size:12px;color:var(--text-soft)">Bấm thuật ngữ tô xanh để xem giải thích</div>
+              <div class="meta-value"><a href="https://learn.cylabacademy.org/library?page=1&amp;search=Guessing+Game+2" target="_blank" rel="noopener">CyLab Security Academy&nbsp;↗</a></div>
             </div>
           </div>
 
@@ -170,36 +167,56 @@
           </div>
         </section>
 
-        <!-- QUICK GLOSSARY CHIPS -->
+        <!-- QUICK GLOSSARY GROUPED -->
         <section class="card" id="khai-niem">
-          <h2>Thuật ngữ nền tảng (bấm để xem giải thích)</h2>
+          <h2>Thuật ngữ nền tảng</h2>
           <p style="margin:0;color:var(--text-muted);font-size:14px">
-            Thay vì dồn một danh sách dài ở đầu báo cáo, toàn bộ thuật ngữ đều có thể bấm trực tiếp trong bài để mở ngăn giải thích bên phải màn hình.
+            Các thuật ngữ được phân theo nhóm — bấm vào từng mục để mở ngăn giải thích chi tiết bên phải màn hình.
           </p>
-          <div class="concept-chips">
-            <button class="concept-chip" data-term="stack">Stack</button>
-            <button class="concept-chip" data-term="retaddr">Return Address</button>
-            <button class="concept-chip" data-term="bof">Buffer Overflow</button>
-            <button class="concept-chip" data-term="canary">Stack Canary</button>
-            <button class="concept-chip" data-term="nx">NX</button>
-            <button class="concept-chip" data-term="aslr">ASLR</button>
-            <button class="concept-chip" data-term="pie">No PIE</button>
-            <button class="concept-chip" data-term="got">GOT</button>
-            <button class="concept-chip" data-term="relro">Full RELRO</button>
-            <button class="concept-chip" data-term="bindnow">BIND_NOW</button>
-            <button class="concept-chip" data-term="fmtstr">Format String</button>
-            <button class="concept-chip" data-term="ret2libc">ret2libc</button>
-            <button class="concept-chip" data-term="offset">Offset</button>
-            <button class="concept-chip" data-term="littleendian">Little-Endian</button>
-            <button class="concept-chip" data-term="globdat">R_386_GLOB_DAT</button>
-            <button class="concept-chip" data-term="pwntools">pwntools (p32/u32)</button>
-            <button class="concept-chip" data-term="procmaps">/proc/&lt;pid&gt;/maps</button>
-            <button class="concept-chip" data-term="gs14">gs:0x14</button>
+          <div class="glossary-groups">
+            <div class="glossary-group">
+              <div class="glossary-group-title">Cơ chế bảo vệ</div>
+              <div class="concept-list">
+                <button class="concept-chip" data-term="nx">NX</button>
+                <button class="concept-chip" data-term="canary">Stack Canary</button>
+                <button class="concept-chip" data-term="aslr">ASLR</button>
+                <button class="concept-chip" data-term="pie">No PIE</button>
+                <button class="concept-chip" data-term="relro">Full RELRO</button>
+              </div>
+            </div>
+            <div class="glossary-group">
+              <div class="glossary-group-title">Lỗ hổng &amp; Kỹ thuật</div>
+              <div class="concept-list">
+                <button class="concept-chip" data-term="bof">Buffer Overflow</button>
+                <button class="concept-chip" data-term="fmtstr">Format String</button>
+                <button class="concept-chip" data-term="ret2libc">ret2libc</button>
+              </div>
+            </div>
+            <div class="glossary-group">
+              <div class="glossary-group-title">Bộ nhớ &amp; Kiến trúc</div>
+              <div class="concept-list">
+                <button class="concept-chip" data-term="stack">Stack</button>
+                <button class="concept-chip" data-term="retaddr">Return Address</button>
+                <button class="concept-chip" data-term="offset">Offset</button>
+                <button class="concept-chip" data-term="littleendian">Little-Endian</button>
+                <button class="concept-chip" data-term="gs14">gs:0x14</button>
+              </div>
+            </div>
+            <div class="glossary-group">
+              <div class="glossary-group-title">ELF &amp; Công cụ</div>
+              <div class="concept-list">
+                <button class="concept-chip" data-term="got">GOT</button>
+                <button class="concept-chip" data-term="bindnow">BIND_NOW</button>
+                <button class="concept-chip" data-term="globdat">R_386_GLOB_DAT</button>
+                <button class="concept-chip" data-term="pwntools">pwntools (p32/u32)</button>
+                <button class="concept-chip" data-term="procmaps">/proc/&lt;pid&gt;/maps</button>
+              </div>
+            </div>
           </div>
         </section>
 
         <!-- ==================== PHA 0 ==================== -->
-        <article class="phase" id="pha-0" data-collapsible>
+        <article class="phase" id="pha-0" data-kind="recon" data-collapsible>
           <div class="phase-head">
             <div>
               <div class="phase-kicker recon">Pha 0 · Trinh sát (Reconnaissance)</div>
@@ -277,7 +294,7 @@ $ cat /proc/sys/kernel/randomize_va_space
         </article>
 
         <!-- ==================== PHA 1 ==================== -->
-        <article class="phase" id="pha-1" data-collapsible>
+        <article class="phase" id="pha-1" data-kind="recon" data-collapsible>
           <div class="phase-head">
             <div>
               <div class="phase-kicker recon">Pha 1 · Đọc mã nguồn</div>
@@ -350,7 +367,7 @@ int main(int argc, char **argv) {
         </article>
 
         <!-- ==================== PHA 2 ==================== -->
-        <article class="phase" id="pha-2" data-collapsible>
+        <article class="phase" id="pha-2" data-kind="logic" data-collapsible>
           <div class="phase-head">
             <div>
               <div class="phase-kicker bug">Pha 2 · Lỗ hổng #1 (Logic Bug)</div>
@@ -380,10 +397,10 @@ int main(int argc, char **argv) {
                   <div class="nibble-part rand">0xf7xxx<small>ASLR đổi ngẫu nhiên</small></div>
                   <div class="nibble-part fixed">5c0<small>Cố định (= 1472)</small></div>
                 </div>
-                <span style="font-weight:800;font-size:18px;color:var(--text-soft)">→</span>
-                <div style="font-size:13px;background:var(--surface);border:1px solid var(--border);padding:8px 12px;border-radius:9px">
-                  Bit cao nhất = <code>1</code> (số âm) → <code>1472 - 4096 = -2624</code><br/>
-                  Cộng <code>1</code> → <strong style="color:var(--ok);font-size:15px">ans = -2623</strong>
+                <span class="addr-math-arrow" aria-hidden="true">→</span>
+                <div class="addr-math-note">
+                  Bit cao nhất = <code>1</code> (số âm) → <code>1472 − 4096 = −2624</code><br/>
+                  Cộng <code>1</code> → <strong class="ans-highlight">ans = −2623</strong>
                 </div>
               </div>
             </div>
@@ -452,7 +469,7 @@ $ ldd guessing-game-2-vuln | grep libc
         </article>
 
         <!-- ==================== PHA 3 ==================== -->
-        <article class="phase" id="pha-3" data-collapsible>
+        <article class="phase" id="pha-3" data-kind="mem" data-collapsible>
           <div class="phase-head">
             <div>
               <div class="phase-kicker bug">Pha 3 · Lỗ hổng #2 &amp; #3</div>
@@ -485,7 +502,7 @@ $ ldd guessing-game-2-vuln | grep libc
         </article>
 
         <!-- ==================== PHA 4 ==================== -->
-        <article class="phase" id="pha-4">
+        <article class="phase" id="pha-4" data-kind="exploit">
           <div class="phase-head">
             <div>
               <div class="phase-kicker exploit">Pha 4 · Kịch bản tổng hợp</div>
@@ -507,7 +524,7 @@ $ ldd guessing-game-2-vuln | grep libc
         </article>
 
         <!-- ==================== PHA 5 ==================== -->
-        <article class="phase" id="pha-5" data-collapsible>
+        <article class="phase expanded" id="pha-5" data-kind="fmt" data-collapsible>
           <div class="phase-head">
             <div>
               <div class="phase-kicker exploit">Pha 5 · Thực thi #1</div>
@@ -536,7 +553,7 @@ $ ldd guessing-game-2-vuln | grep libc
                 <div class="slot"><small>Ô 1..6</small><strong>Dữ liệu stack</strong></div>
                 <div class="slot marker"><small>Ô 7 (%7$x / %7$s)</small><strong>winner[0..3] = AAAA</strong></div>
                 <div class="slot buffer"><small>Ô 8..134 (127 ô kế tiếp)</small><strong>Phần còn lại của buffer winner (508 byte)</strong></div>
-                <div class="slot canary"><small>Ô 135 (%135$x)</small><strong>Stack Canary 🎯</strong></div>
+                <div class="slot canary"><small>Ô 135 (%135$x)</small><strong>Stack Canary</strong></div>
               </div>
             </div>
 
@@ -554,8 +571,8 @@ $ ldd guessing-game-2-vuln | grep libc
               </div>
             </div>
 
-            <button class="detail-toggle" aria-expanded="false">
-              <span class="toggle-label">Xem phân tích chi tiết</span>
+            <button class="detail-toggle" aria-expanded="true">
+              <span class="toggle-label">Thu gọn phân tích chi tiết</span>
               <span class="chevron">▼</span>
             </button>
           </div>
@@ -581,7 +598,7 @@ $ ldd guessing-game-2-vuln | grep libc
         </article>
 
         <!-- ==================== PHA 6 ==================== -->
-        <article class="phase" id="pha-6" data-collapsible>
+        <article class="phase expanded" id="pha-6" data-kind="fmt" data-collapsible>
           <div class="phase-head">
             <div>
               <div class="phase-kicker exploit">Pha 6 · Thực thi #2</div>
@@ -653,8 +670,8 @@ MATCH?             = True</code></pre>
               </div>
             </div>
 
-            <button class="detail-toggle" aria-expanded="false">
-              <span class="toggle-label">Xem phân tích chi tiết</span>
+            <button class="detail-toggle" aria-expanded="true">
+              <span class="toggle-label">Thu gọn phân tích chi tiết</span>
               <span class="chevron">▼</span>
             </button>
           </div>
@@ -696,7 +713,7 @@ libc_base    = rand_runtime - 0x405c0</code></pre>
         </article>
 
         <!-- ==================== PHA 7 ==================== -->
-        <article class="phase" id="pha-7" data-collapsible>
+        <article class="phase" id="pha-7" data-kind="exploit" data-collapsible>
           <div class="phase-head">
             <div>
               <div class="phase-kicker exploit">Pha 7 · Tính địa chỉ mục tiêu</div>
@@ -734,7 +751,7 @@ $ strings -a -t x libc.so.6 | grep "/bin/sh"
         </article>
 
         <!-- ==================== PHA 8 ==================== -->
-        <article class="phase" id="pha-8" data-collapsible>
+        <article class="phase" id="pha-8" data-kind="mem" data-collapsible>
           <div class="phase-head">
             <div>
               <div class="phase-kicker exploit">Pha 8 · Đo đạc chính xác</div>
@@ -799,7 +816,7 @@ $ strings -a -t x libc.so.6 | grep "/bin/sh"
         </article>
 
         <!-- ==================== PHA 9 ==================== -->
-        <article class="phase" id="pha-9" data-collapsible>
+        <article class="phase" id="pha-9" data-kind="exploit" data-collapsible>
           <div class="phase-head">
             <div>
               <div class="phase-kicker win">Pha 9 · Ráp payload &amp; Kiểm chứng cuối cùng</div>
