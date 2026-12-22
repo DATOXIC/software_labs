@@ -309,6 +309,10 @@ Kết hợp `while(1)` + `printf(winner)` + `gets(winner)` cho phép:
 1. Dùng `printf(winner)` (lần 1) để **leak thông tin cần thiết** (canary, địa chỉ libc) mà không làm crash chương trình.
 2. Dùng `gets(winner)` (lần 2) để **tràn bộ đệm có kiểm soát**, ghi đè return address bằng địa chỉ đã tính được ở bước 1.
 
+![Sơ đồ 3 lần gọi win() trong cùng 1 tiến trình](./report.assets/image-9.png)
+
+*Nói dễ hiểu: vì cả 3 lượt đều nằm trong cùng một lần chạy chương trình (nhờ vòng lặp `while(1)`), nên giá trị Canary và `libc_base` đọc được ở lượt đầu vẫn dùng lại ngon lành ở lượt cuối.*
+
 ---
 
 # PHA 4 — TỔNG HỢP KỊCH BẢN TẤN CÔNG
@@ -506,6 +510,10 @@ func_system = libc_base + OFFSET_SYS
 func_exit   = libc_base + OFFSET_EXIT
 binsh       = libc_base + OFFSET_BINSH
 ```
+
+![Sơ đồ cộng offset từ cùng một libc_base](./report.assets/image-10.png)
+
+*Nói dễ hiểu: giống như biết địa chỉ đầu con đường (`libc_base`), chỉ cần cộng thêm khoảng cách cố định từ đầu đường là tìm đúng nhà của `system`, `exit` và `"/bin/sh"`.*
 
 ---
 

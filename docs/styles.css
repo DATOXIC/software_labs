@@ -532,31 +532,31 @@ button.term:hover {
   transition: border-color 0.2s ease;
 }
 
-.phase[data-kind="recon"] {
+.phase[data-kind="recon"], .tl-item[data-kind="recon"] {
   --phase-accent: var(--accent);
   --phase-soft: var(--accent-soft);
   --phase-border: var(--accent-border);
 }
 
-.phase[data-kind="logic"] {
+.phase[data-kind="logic"], .tl-item[data-kind="logic"] {
   --phase-accent: var(--warn);
   --phase-soft: var(--warn-soft);
   --phase-border: var(--warn-border);
 }
 
-.phase[data-kind="fmt"] {
+.phase[data-kind="fmt"], .tl-item[data-kind="fmt"] {
   --phase-accent: var(--purple);
   --phase-soft: var(--purple-soft);
   --phase-border: var(--purple-border);
 }
 
-.phase[data-kind="mem"] {
+.phase[data-kind="mem"], .tl-item[data-kind="mem"] {
   --phase-accent: var(--danger);
   --phase-soft: var(--danger-soft);
   --phase-border: var(--danger-border);
 }
 
-.phase[data-kind="exploit"] {
+.phase[data-kind="exploit"], .tl-item[data-kind="exploit"] {
   --phase-accent: var(--ok);
   --phase-soft: var(--ok-soft);
   --phase-border: var(--ok-border);
@@ -898,6 +898,96 @@ figcaption {
   color: var(--ok);
   border: 1px solid var(--ok-border);
   white-space: nowrap;
+}
+
+.tag-diagram {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  white-space: nowrap;
+}
+
+/* Full-journey timeline (recap of all 10 phases) */
+.phase-timeline {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  position: relative;
+}
+
+.tl-item {
+  --phase-accent: var(--accent);
+  --phase-soft: var(--accent-soft);
+  --phase-border: var(--accent-border);
+  position: relative;
+}
+
+.tl-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 27px;
+  top: 42px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--border);
+}
+
+.tl-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.14s ease;
+}
+
+.tl-link:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.tl-dot {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  background: var(--phase-soft);
+  color: var(--phase-accent);
+  border: 1.5px solid var(--phase-border);
+}
+
+.tl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 3px;
+  min-width: 0;
+}
+
+.tl-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.tl-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
 }
 
 /* Custom Diagrams */

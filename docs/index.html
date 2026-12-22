@@ -58,6 +58,7 @@
 
       <div class="sidebar-label">Kết luận</div>
       <ul class="toc-list">
+        <li><a class="toc-link" href="#toan-canh"><span class="toc-num">TC</span>Toàn cảnh 10 pha</a></li>
         <li><a class="toc-link" href="#tong-ket"><span class="toc-num">TK</span>Tổng kết &amp; Cách vá</a></li>
       </ul>
 
@@ -487,6 +488,12 @@ $ ldd guessing-game-2-vuln | grep libc
                 <p>Vì <code>main()</code> lặp vô tận bằng <code>while (1)</code>, tiến trình <strong>không khởi động lại</strong> → ta gọi <code>win()</code> nhiều lần trong cùng 1 tiến trình: lần đầu để <strong>do thám</strong> (leak Canary &amp; <code>libc_base</code>), lần cuối để <strong>tấn công</strong> (tràn bộ đệm).</p>
               </div>
             </div>
+
+            <figure class="shot">
+              <img src="assets/image-9.png" alt="Sơ đồ 3 lần gọi win() trong cùng 1 tiến trình nhờ vòng lặp while(1)" loading="lazy" />
+              <figcaption><span>Vì sao gọi được <code>win()</code> 3 lần trong cùng <strong>1 tiến trình</strong> nhờ <code>while(1)</code> ở <code>main()</code></span><span class="tag-diagram">Sơ đồ minh họa</span></figcaption>
+            </figure>
+
             <button class="detail-toggle" aria-expanded="false">
               <span class="toggle-label">Xem phân tích chi tiết</span>
               <span class="chevron">▼</span>
@@ -731,6 +738,12 @@ libc_base    = rand_runtime - 0x405c0</code></pre>
                 <p><code>system</code> = <code>libc_base + 0x4f8e0</code> · <code>exit</code> = <code>libc_base + 0x3e5b0</code> · <code>"/bin/sh"</code> = <code>libc_base + 0x1bcde8</code>.</p>
               </div>
             </div>
+
+            <figure class="shot">
+              <img src="assets/image-10.png" alt="Sơ đồ tính địa chỉ system, exit và /bin/sh từ cùng một libc_base" loading="lazy" />
+              <figcaption><span>Cùng một <code>libc_base</code>, cộng 3 offset cố định ra 3 địa chỉ mục tiêu</span><span class="tag-diagram">Sơ đồ minh họa</span></figcaption>
+            </figure>
+
             <button class="detail-toggle" aria-expanded="false">
               <span class="toggle-label">Xem phân tích chi tiết</span>
               <span class="chevron">▼</span>
@@ -905,6 +918,106 @@ payload += p32(binsh)            # [tham số thứ 1 của system()] -> "/bin/s
             </figure>
           </div>
         </article>
+
+        <!-- ==================== TOÀN CẢNH 10 PHA ==================== -->
+        <section class="card" id="toan-canh">
+          <h2>Toàn cảnh 10 pha — từ trinh sát đến mở shell</h2>
+          <p style="margin-top:0;color:var(--text-muted)">
+            Xâu chuỗi lại toàn bộ hành trình phân tích thành một dòng thời gian — bấm vào từng pha để nhảy thẳng tới phần chi tiết tương ứng.
+          </p>
+          <ol class="phase-timeline" aria-label="Dòng thời gian 10 pha phân tích">
+            <li class="tl-item" data-kind="recon">
+              <a class="tl-link" href="#pha-0">
+                <span class="tl-dot">0</span>
+                <span class="tl-body">
+                  <span class="tl-title">Trinh sát binary</span>
+                  <span class="tl-desc">ELF 32-bit, bật NX/Canary/Full RELRO/ASLR nhưng No PIE → hướng khả thi <code>ret2libc</code>.</span>
+                </span>
+              </a>
+            </li>
+            <li class="tl-item" data-kind="recon">
+              <a class="tl-link" href="#pha-1">
+                <span class="tl-dot">1</span>
+                <span class="tl-body">
+                  <span class="tl-title">Đọc mã nguồn</span>
+                  <span class="tl-desc">Khoanh vùng 2 điểm nóng: <code>get_random()</code> thiếu <code>()</code> và <code>win()</code> dùng cả <code>gets()</code> lẫn <code>printf(winner)</code>.</span>
+                </span>
+              </a>
+            </li>
+            <li class="tl-item" data-kind="logic">
+              <a class="tl-link" href="#pha-2">
+                <span class="tl-dot">2</span>
+                <span class="tl-body">
+                  <span class="tl-title">Lỗi #1 · Logic Bug</span>
+                  <span class="tl-desc"><code>return rand;</code> thiếu <code>()</code> khiến số cần đoán luôn cố định <code>-2623</code>, bất chấp ASLR.</span>
+                </span>
+              </a>
+            </li>
+            <li class="tl-item" data-kind="mem">
+              <a class="tl-link" href="#pha-3">
+                <span class="tl-dot">3</span>
+                <span class="tl-body">
+                  <span class="tl-title">Lỗi #2 &amp; #3 trong win()</span>
+                  <span class="tl-desc">Vòng lặp <code>while(1)</code> giữ tiến trình sống → có thể gọi <code>win()</code> nhiều lần: do thám rồi mới tấn công.</span>
+                </span>
+              </a>
+            </li>
+            <li class="tl-item" data-kind="exploit">
+              <a class="tl-link" href="#pha-4">
+                <span class="tl-dot">4</span>
+                <span class="tl-body">
+                  <span class="tl-title">Kịch bản tổng hợp</span>
+                  <span class="tl-desc">3 giai đoạn: mở cửa (<code>-2623</code>) → do thám (leak Canary &amp; libc) → tấn công (tràn 528 byte).</span>
+                </span>
+              </a>
+            </li>
+            <li class="tl-item" data-kind="fmt">
+              <a class="tl-link" href="#pha-5">
+                <span class="tl-dot">5</span>
+                <span class="tl-body">
+                  <span class="tl-title">Leak Stack Canary</span>
+                  <span class="tl-desc">Gửi <code>%135$x</code> vào <code>printf(winner)</code> để đọc đúng ô Canary đang canh gác.</span>
+                </span>
+              </a>
+            </li>
+            <li class="tl-item" data-kind="fmt">
+              <a class="tl-link" href="#pha-6">
+                <span class="tl-dot">6</span>
+                <span class="tl-body">
+                  <span class="tl-title">Leak libc_base qua GOT</span>
+                  <span class="tl-desc">Gửi <code>p32(GOT_rand) + "%7$s"</code> để đọc địa chỉ thật của <code>rand()</code>, từ đó suy ra <code>libc_base</code>.</span>
+                </span>
+              </a>
+            </li>
+            <li class="tl-item" data-kind="exploit">
+              <a class="tl-link" href="#pha-7">
+                <span class="tl-dot">7</span>
+                <span class="tl-body">
+                  <span class="tl-title">Tính địa chỉ mục tiêu</span>
+                  <span class="tl-desc"><code>system</code> = <code>libc_base + 0x4f8e0</code> · <code>exit</code> = <code>+0x3e5b0</code> · <code>"/bin/sh"</code> = <code>+0x1bcde8</code>.</span>
+                </span>
+              </a>
+            </li>
+            <li class="tl-item" data-kind="mem">
+              <a class="tl-link" href="#pha-8">
+                <span class="tl-dot">8</span>
+                <span class="tl-body">
+                  <span class="tl-title">Đo offset tràn bộ đệm</span>
+                  <span class="tl-desc">Offset thật tới return address là <strong>528 byte</strong> (không phải 520) do có thêm padding và saved ebx.</span>
+                </span>
+              </a>
+            </li>
+            <li class="tl-item" data-kind="exploit">
+              <a class="tl-link" href="#pha-9">
+                <span class="tl-dot">9</span>
+                <span class="tl-body">
+                  <span class="tl-title">Ráp payload &amp; kiểm chứng</span>
+                  <span class="tl-desc">Payload 528B + 12B dựng khung <code>ret2libc</code> → <code>system("/bin/sh")</code> mở shell thành công.</span>
+                </span>
+              </a>
+            </li>
+          </ol>
+        </section>
 
         <!-- ==================== TỔNG KẾT & CÁCH VÁ ==================== -->
         <section class="card" id="tong-ket">
